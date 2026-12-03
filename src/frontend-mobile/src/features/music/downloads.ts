@@ -1,5 +1,5 @@
 // Downloaded tracks: metadata persisted in kv, files on disk (native). Offline copies play without network
-// and show up in the "Downloaded" station. Only tracks whose licence allows it (downloadUrl set) can be saved.
+// and show up in the "On this phone" card on the Radio screen. Only tracks whose licence allows it (downloadUrl set) can be saved.
 import { create } from "zustand";
 import { kv, StorageKeys } from "@/core/storage/kv";
 import {
@@ -23,6 +23,8 @@ type Status = "downloading" | "error";
 interface DownloadsState {
   items: Record<string, DownloadedTrack>;
   status: Record<string, Status>;
+  /** 0 to 1 while a download runs and the server sent a length. */
+  progress: Record<string, number>;
   hydrated: boolean;
   hydrate: () => Promise<void>;
   download: (track: Track) => Promise<void>;
@@ -39,6 +41,7 @@ export const useDownloadsStore = create<DownloadsState>((set, get) => {
   return {
     items: {},
     status: {},
+    progress: {},
     hydrated: false,
 
     hydrate: async () => {
@@ -55,8 +58,14 @@ export const useDownloadsStore = create<DownloadsState>((set, get) => {
       if (!url || get().status[track.id] === "downloading" || get().items[track.id]) return;
       set({ status: { ...get().status, [track.id]: "downloading" } });
       try {
-        const { uri, sizeBytes } = await downloadTrackFile(track, url);
+        const { uri, sizeBytes } = await downloadTrackFile(track, url, (fraction) => {
+          // Only re-render on whole-percent steps.
+          const pct = Math.floor(fraction * 100) / 100;
+          if (pct !== get().progress[track.id]) set({ progress: { ...get().progress, [track.id]: pct } });
+        });
         const { [track.id]: _, ...rest } = get().status;
+        const { [track.id]: __, ...progress } = get().progress;
+        set({ progress });
         if (!canKeepOfflineCopies) {
           set({ status: rest }); // the browser took over the download
           return;
@@ -67,7 +76,8 @@ export const useDownloadsStore = create<DownloadsState>((set, get) => {
         set({ items: { ...get().items, [track.id]: entry }, status: rest });
         await persist();
       } catch {
-        set({ status: { ...get().status, [track.id]: "error" } });
+        const { [track.id]: _, ...progress } = get().progress;
+        set({ status: { ...get().status, [track.id]: "error" }, progress });
       }
     },
 

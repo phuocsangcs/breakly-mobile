@@ -32,13 +32,16 @@ import {
   Typography,
 } from "@/constants/theme";
 import {
+  DOWNLOADED_CATEGORY,
   DownloadActionButton,
   DownloadIconButton,
   licenseLabel,
+  OfflineShelf,
   SeekBar,
   useDownloadsStore,
   useMusicCategories,
   useMusicPlayer,
+  useMusicStore,
 } from "@/features/music";
 import { usePreferences } from "@/features/preferences";
 import { formatMmSs, useSessionTimer } from "@/features/session";
@@ -57,7 +60,7 @@ export default function RadioScreen() {
   const { categories } = useMusicCategories();
   const {
     category,
-    queue,
+    tracks,
     currentTrack,
     isPlaying,
     isLoadingQueue,
@@ -81,12 +84,11 @@ export default function RadioScreen() {
     void useDownloadsStore.getState().hydrate();
   }, []);
 
-  // Auto-load initial station queue if empty (without auto-playing until tapped)
+  // Load the browsed station's list once when the screen opens (nothing plays until a track is tapped).
   useEffect(() => {
-    if (queue.length === 0 && !isLoadingQueue) {
-      void selectCategory(category || "lofi", false);
-    }
-  }, [category, isLoadingQueue, queue.length, selectCategory]);
+    const s = useMusicStore.getState();
+    if (s.tracks.length === 0 && !s.isLoadingQueue) void s.selectCategory(s.category || "lofi");
+  }, []);
 
   const confirmEndEarly = () => {
     Alert.alert("End break early?", "Your break progress up to now will be saved.", [
@@ -99,8 +101,9 @@ export default function RadioScreen() {
     ]);
   };
 
-  const activeCategoryTitle =
-    categories.find((c) => c.category === category)?.title ?? "Lo-fi";
+  const activeCategoryTitle = category === DOWNLOADED_CATEGORY
+    ? "On this phone"
+    : categories.find((c) => c.category === category)?.title ?? "Lo-fi";
 
   // --- EXPANDED FULL PLAYER VIEW (Figma 04b) ---
   if (expanded && currentTrack) {
@@ -339,6 +342,13 @@ export default function RadioScreen() {
         </Text>
       </View>
 
+      {/* Tracks kept offline get their own card, apart from the genres */}
+      <OfflineShelf
+        active={category === DOWNLOADED_CATEGORY}
+        theme={themeId}
+        onPress={() => void selectCategory(DOWNLOADED_CATEGORY)}
+      />
+
       {/* Station Category Filter Chips */}
       <View style={styles.chipsWrap}>
         <ScrollView
@@ -352,21 +362,21 @@ export default function RadioScreen() {
               label={c.title}
               selected={category === c.category}
               theme={themeId}
-              onPress={() => void selectCategory(c.category, true)}
+              onPress={() => void selectCategory(c.category)}
             />
           ))}
         </ScrollView>
       </View>
 
       {/* Track Queue */}
-      {isLoadingQueue && queue.length === 0 ? (
+      {isLoadingQueue && tracks.length === 0 ? (
         <View style={styles.centerState}>
           <ActivityIndicator size="large" color={palette.accent} />
           <Text style={[styles.stateText, { color: palette.textSecondary }]}>
             Tuning {activeCategoryTitle} station...
           </Text>
         </View>
-      ) : error && queue.length === 0 ? (
+      ) : error && tracks.length === 0 ? (
         <View style={styles.centerState}>
           <Text style={[styles.stateText, { color: palette.danger }]}>
             {error}
@@ -375,12 +385,12 @@ export default function RadioScreen() {
             label="Retry"
             size="md"
             theme={themeId}
-            onPress={() => void selectCategory(category, false)}
+            onPress={() => void selectCategory(category)}
           />
         </View>
       ) : (
         <FlatList
-          data={queue}
+          data={tracks}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[
             styles.listContent,

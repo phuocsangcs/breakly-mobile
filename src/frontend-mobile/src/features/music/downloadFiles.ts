@@ -1,6 +1,7 @@
 // Native file operations for downloaded tracks (expo-file-system + expo-sharing).
 // Files live in the app's document folder so they keep playing offline; "save to device" copies one out.
 import { Directory, File, Paths } from "expo-file-system";
+import { createDownloadResumable } from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 import type { Track } from "./types";
@@ -19,9 +20,20 @@ export function mp3FileName(track: Pick<Track, "title" | "artist">): string {
   return `${base.slice(0, 80) || "track"}.mp3`;
 }
 
-export async function downloadTrackFile(track: Track, url: string): Promise<{ uri: string; sizeBytes: number }> {
+/** Downloads into the app's music folder, reporting progress (0 to 1) when the server sends a length. */
+export async function downloadTrackFile(
+  track: Track, url: string, onProgress?: (fraction: number) => void,
+): Promise<{ uri: string; sizeBytes: number }> {
   const target = new File(musicDir(), `${track.id}.mp3`);
-  const file = await File.downloadFileAsync(url, target, { idempotent: true });
+  const task = createDownloadResumable(url, target.uri, {}, ({ totalBytesWritten, totalBytesExpectedToWrite }) => {
+    if (totalBytesExpectedToWrite > 0) onProgress?.(totalBytesWritten / totalBytesExpectedToWrite);
+  });
+  const result = await task.downloadAsync();
+  if (!result || result.status < 200 || result.status >= 300) {
+    deleteTrackFile(target.uri);
+    throw new Error(`Download failed (${result?.status ?? "cancelled"})`);
+  }
+  const file = new File(result.uri);
   return { uri: file.uri, sizeBytes: file.size };
 }
 

@@ -1,4 +1,6 @@
-// Global music store: category, queue, current track, play/pause/next/volume.
+// Global music store. Browsing and playing are kept apart:
+// - category + tracks: the station the Radio screen is showing (tapping a genre only loads this list);
+// - queue + currentIndex: what is actually playing, which changes only when a track is played.
 // The "downloaded" category is a local station built from offline copies.
 import { create } from "zustand";
 import { mediaFocus } from "@/core/media/mediaFocus";
@@ -12,7 +14,11 @@ import type { AudioStatus } from "expo-audio";
 type AudioStatusWithError = AudioStatus & { error?: string | null };
 
 interface MusicState {
+  /** Station being browsed. */
   category: string;
+  /** Tracks of the browsed station. */
+  tracks: Track[];
+  /** Tracks being played, from whichever station the playing track came from. */
   queue: Track[];
   currentIndex: number;
   isPlaying: boolean;
@@ -46,6 +52,7 @@ export const useMusicStore = create<MusicState>((set, get) => {
   let lastWholeSec = -1;
   let consecutiveFailures = 0;
   let failedIndex = -1;
+  let loadSeq = 0;
 
   musicPlayer.subscribe((s) => {
     // A track that cannot be loaded (dead link, offline stream) is skipped, at most once per queue item.
@@ -106,6 +113,7 @@ export const useMusicStore = create<MusicState>((set, get) => {
 
   return {
     category: "lofi",
+    tracks: [],
     queue: [],
     currentIndex: 0,
     isPlaying: false,
@@ -116,14 +124,23 @@ export const useMusicStore = create<MusicState>((set, get) => {
     durationSec: 0,
     volume: 80,
 
-    selectCategory: async (category, autoPlay = true) => {
-      set({ category, isLoadingQueue: true, error: null });
+    selectCategory: async (category, autoPlay = false) => {
+      const seq = ++loadSeq;
+      set({ category, tracks: [], isLoadingQueue: true, error: null });
       try {
         await useDownloadsStore.getState().hydrate();
         const tracks = category === DOWNLOADED_CATEGORY ? downloadedTracks() : await musicApi.tracks(category);
-        set({ queue: tracks, currentIndex: 0, isLoadingQueue: false });
-        if (autoPlay && tracks.length > 0) startIndex(0);
+        if (seq !== loadSeq) return; // another station was picked meanwhile
+        set({ tracks, isLoadingQueue: false });
+        if (autoPlay && tracks.length > 0) {
+          set({ queue: tracks });
+          startIndex(0);
+        } else if (get().queue.length === 0) {
+          // Nothing has played yet: line this station up so the play button has something to start.
+          set({ queue: tracks, currentIndex: 0 });
+        }
       } catch (e) {
+        if (seq !== loadSeq) return;
         set({ isLoadingQueue: false, error: e instanceof Error ? e.message : "Failed to load tracks" });
       }
     },
@@ -163,9 +180,11 @@ export const useMusicStore = create<MusicState>((set, get) => {
       startIndex((currentIndex - 1 + queue.length) % queue.length);
     },
 
+    /** Plays a track of the browsed station; that station becomes the playing queue. */
     playTrackAt: (index: number) => {
-      const { queue } = get();
-      if (index < 0 || index >= queue.length) return;
+      const { tracks, queue } = get();
+      if (index < 0 || index >= tracks.length) return;
+      if (queue !== tracks) set({ queue: tracks });
       mediaFocus.clearVideoHold();
       startIndex(index);
     },

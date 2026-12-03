@@ -9,7 +9,9 @@ export function mp3FileName(track: Pick<Track, "title" | "artist">): string {
   return `${base.slice(0, 80) || "track"}.mp3`;
 }
 
-export async function downloadTrackFile(track: Track, url: string): Promise<{ uri: string; sizeBytes: number }> {
+export async function downloadTrackFile(
+  track: Track, url: string, _onProgress?: (fraction: number) => void,
+): Promise<{ uri: string; sizeBytes: number }> {
   const a = document.createElement("a");
   a.href = url;
   a.download = mp3FileName(track);

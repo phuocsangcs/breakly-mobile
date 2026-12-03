@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useShallow } from "zustand/react/shallow";
 import { queryKeys } from "@/core/query";
 import { musicApi } from "./api";
-import { canKeepOfflineCopies, DOWNLOADED_CATEGORY, useDownloadsStore } from "./downloads";
+import { canKeepOfflineCopies, useDownloadsStore } from "./downloads";
 import { useMusicStore } from "./store";
 import type { MusicCategory } from "./types";
 
@@ -18,22 +18,27 @@ const FALLBACK_CATEGORIES: MusicCategory[] = [
   { id: "guitar", externalRef: "guitar", title: "Guitar", category: "guitar" },
 ];
 
-const DOWNLOADED_STATION: MusicCategory = {
-  id: DOWNLOADED_CATEGORY, externalRef: DOWNLOADED_CATEGORY, title: "⬇ Downloaded", category: DOWNLOADED_CATEGORY,
-};
-
 export function useMusicCategories() {
   const q = useQuery({
     queryKey: queryKeys.content("MUSIC_CATEGORY"),
     queryFn: musicApi.categories,
   });
-  const hasDownloads = useDownloadsStore((s) => Object.keys(s.items).length > 0);
-  const base = q.data && q.data.length > 0 ? q.data : FALLBACK_CATEGORIES;
   return {
-    categories: canKeepOfflineCopies && hasDownloads ? [DOWNLOADED_STATION, ...base] : base,
+    categories: q.data && q.data.length > 0 ? q.data : FALLBACK_CATEGORIES,
     isLoading: q.isLoading,
     error: q.error,
     refetch: q.refetch,
+  };
+}
+
+/** Tracks kept on this phone, newest first, for the "On this phone" shelf (empty on web). */
+export function useOfflineShelf() {
+  const tracks = useDownloadsStore(
+    useShallow((s) => Object.values(s.items).sort((a, b) => b.downloadedAt.localeCompare(a.downloadedAt))),
+  );
+  return {
+    tracks: canKeepOfflineCopies ? tracks : [],
+    totalBytes: tracks.reduce((n, t) => n + (t.sizeBytes || 0), 0),
   };
 }
 
@@ -41,6 +46,7 @@ export function useMusicPlayer() {
   return useMusicStore(
     useShallow((s) => ({
       category: s.category,
+      tracks: s.tracks,
       currentTrack: s.queue[s.currentIndex] ?? null,
       queue: s.queue,
       isPlaying: s.isPlaying,
