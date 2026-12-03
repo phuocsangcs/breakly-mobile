@@ -10,6 +10,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AppText as Text } from "@/components/ui/AppText";
 import {
   Alert,
+  Animated,
   FlatList,
   Platform,
   StyleSheet,
@@ -63,6 +64,24 @@ function YouTubeTvScreen() {
   const [limitReached, setLimitReached] = useState(false);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0.3);
+  // The "Tuning the TV" card covers the WebView until YouTube's first page has drawn, so it never shows white.
+  const [firstPageShown, setFirstPageShown] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [cover] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!firstPageShown) return;
+    // m.youtube.com still paints for a moment after the load event; fade out a little later.
+    Animated.timing(cover, { toValue: 0, duration: 320, delay: 350, useNativeDriver: true }).start();
+  }, [cover, firstPageShown]);
+
+  const retry = () => {
+    cover.setValue(1);
+    setFailed(false);
+    setFirstPageShown(false);
+    setLoading(true);
+    setAttempt((n) => n + 1); // remounts the WebView
+  };
 
   // Hard tear-down: if the break ends while this screen is still mounted, unmount the WebView so nothing keeps playing.
   const wasActive = useRef(isActive);
@@ -72,7 +91,7 @@ function YouTubeTvScreen() {
     wasActive.current = isActive;
   }, [isActive]);
 
-  const handleVideoOpened = () => {
+  const handleVideoOpened = (videoId: string) => {
     if (watched.current >= MAX_YOUTUBE_VIDEOS) {
       browser.current?.pause();
       setLimitReached(true);
@@ -80,7 +99,7 @@ function YouTubeTvScreen() {
     }
     watched.current += 1;
     setWatchedCount(watched.current);
-    recordVideoWatched();
+    recordVideoWatched({ youtubeId: videoId });
   };
 
   const confirmEndEarly = () => {
@@ -127,15 +146,64 @@ function YouTubeTvScreen() {
       ) : (
         <View style={[styles.ytWebWrap, { paddingBottom: insets.bottom }]}>
           <YouTubeBrowser
+            key={attempt}
             ref={browser}
             onVideoOpened={handleVideoOpened}
             onLoadStart={() => setLoading(true)}
             onLoadProgress={(p) => setProgress(Math.max(0.2, p))}
-            onLoadEnd={() => setLoading(false)}
-            onError={() => setLoading(false)}
+            onLoadEnd={() => {
+              setLoading(false);
+              if (!failed) setFirstPageShown(true);
+            }}
+            onError={() => {
+              setLoading(false);
+              setFailed(true);
+            }}
           />
+          {failed ? (
+            <View style={[StyleSheet.absoluteFill, styles.loadingState, { backgroundColor: palette.background }]}>
+              <FigmaImage name="8-476-imgIllustration" />
+              <Text style={[styles.loadingTitle, { color: palette.text }]}>No signal</Text>
+              <Text style={[styles.loadingSub, { color: palette.textSecondary }]}>
+                YouTube didn’t load. Check your connection and try again.
+              </Text>
+              <Button label="Try again" size="md" theme={themeId} onPress={retry} />
+            </View>
+          ) : (
+            <Animated.View
+              pointerEvents={firstPageShown ? "none" : "auto"}
+              style={[StyleSheet.absoluteFill, { opacity: cover, backgroundColor: palette.background }]}
+            >
+              <TvTuning themeId={themeId} />
+            </Animated.View>
+          )}
         </View>
       )}
+    </View>
+  );
+}
+
+/** Loading card from the Figma TV screen: illustration, "Tuning the TV…" and dots that breathe while waiting. */
+function TvTuning({ themeId }: { themeId: ReturnType<typeof usePreferences>["themeId"] }) {
+  const palette = getThemeColors(themeId);
+  const [pulse] = useState(() => new Animated.Value(0.35));
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0.35, duration: 700, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  return (
+    <View style={styles.loadingState}>
+      <ScreenGlow light={themeId === "garden"} />
+      <FigmaImage name="8-476-imgIllustration" />
+      <Text style={[styles.loadingTitle, { color: palette.text }]}>Tuning the TV…</Text>
+      <Text style={[styles.loadingSub, { color: palette.textSecondary }]}>Loading YouTube. Music pauses while a video plays.</Text>
+      <Animated.View style={{ opacity: pulse, marginTop: 22 }}>
+        <FigmaImage name={themeId === "garden" ? "12-1011-imgLoadingDots" : "8-476-imgLoadingDots"} />
+      </Animated.View>
     </View>
   );
 }
@@ -221,13 +289,7 @@ function CuratedTvScreen() {
       </View>}
 
       {isLoading ? (
-        <View style={styles.loadingState}>
-          <ScreenGlow light={themeId === "garden"} />
-          <FigmaImage name="8-476-imgIllustration" />
-          <Text style={[styles.loadingTitle, { color: palette.text }]}>Tuning the TV…</Text>
-          <Text style={[styles.loadingSub, { color: palette.textSecondary }]}>Loading the site. Music pauses while a video plays.</Text>
-          <FigmaImage name={themeId === "garden" ? "12-1011-imgLoadingDots" : "8-476-imgLoadingDots"} style={{ marginTop: 22 }} />
-        </View>
+        <TvTuning themeId={themeId} />
       ) : error ? (
         <View style={styles.center}>
           <Text style={[styles.error, { color: palette.danger }]}>
@@ -284,7 +346,7 @@ function CuratedTvScreen() {
                   muted={pager.muted}
                   width={Math.max(260, width - Spacing.md * 2 - 4)}
                   height={280}
-                  onPlaying={recordVideoWatched}
+                  onPlaying={() => recordVideoWatched({ title: pager.currentClip?.title, detail: pager.currentClip?.author, youtubeId: pager.currentClip?.externalRef })}
                 />
               </View>
 
@@ -365,7 +427,7 @@ function CuratedTvScreen() {
                   playing
                   width={Math.max(260, width - Spacing.md * 2 - 4)}
                   height={215}
-                  onPlaying={recordVideoWatched}
+                  onPlaying={() => recordVideoWatched({ title: activeLong.title, detail: activeLong.author, youtubeId: activeLong.externalRef })}
                 />
               </View>
               <Text style={[styles.title, { color: palette.text }]}>
