@@ -51,7 +51,7 @@ export default function NewsScreen() {
 
   const openArticle = (item: NewsArticle) => {
     selectArticle(item);
-    recordArticleOpened();
+    recordArticleOpened({ title: item.title, detail: item.source, url: item.link });
     router.push({
       pathname: "/news/[id]",
       params: { id: item.id, url: item.link, title: item.title },

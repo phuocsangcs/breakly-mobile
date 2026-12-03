@@ -30,14 +30,16 @@ export function useGames() {
   };
 }
 
-/** Marks a game as played today. Always kept locally; also sent to the backend when signed in. */
+/** Marks a game as played today: on the server when signed in, in the local guest log otherwise
+ *  (keeping account plays out of the guest log, so a guest never sees someone else's streaks). */
 export function useRecordGamePlay() {
   return useMutation({
     mutationFn: async (gameId: string) => {
       const day = localDay();
-      await rememberPlay(gameId, day);
       if (useAuthStore.getState().status === "authenticated") {
         await gamesApi.recordPlay(gameId, day);
+      } else {
+        await rememberPlay(gameId, day);
       }
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.gamesRoot }),

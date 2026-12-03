@@ -18,6 +18,15 @@ interface AuthState {
 type Listener = (user: User) => void;
 const signedInListeners = new Set<Listener>();
 
+type SignOutListener = () => Promise<void> | void;
+const signingOutListeners = new Set<SignOutListener>();
+
+/** Runs while the tokens are still valid, so features can upload what is pending before the account leaves. */
+export function onSigningOut(listener: SignOutListener): () => void {
+  signingOutListeners.add(listener);
+  return () => signingOutListeners.delete(listener);
+}
+
 /** Lets other features react to a fresh sign-in (e.g. upload guest sessions, pull preferences). */
 export function onSignedIn(listener: Listener): () => void {
   signedInListeners.add(listener);
@@ -75,6 +84,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     signUp: async (input) => finishSignIn(await authApi.register(input)),
 
     signOut: async () => {
+      await Promise.all([...signingOutListeners].map((l) => Promise.resolve().then(l).catch(() => undefined)));
       const stored = await tokenStorage.getRefreshToken();
       if (stored) await authApi.logout(stored).catch(() => undefined);
       await becomeGuest();

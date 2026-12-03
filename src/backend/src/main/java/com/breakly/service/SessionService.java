@@ -16,12 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.breakly.common.AppException;
 import com.breakly.common.ErrorCode;
+import com.breakly.dto.SessionDto;
+import com.breakly.dto.SessionDto.ActivityDto;
 import com.breakly.dto.SessionDto.CreateSessionRequest;
 import com.breakly.dto.SessionDto.PageResponse;
 import com.breakly.dto.SessionDto.SessionResponse;
 import com.breakly.dto.SessionDto.StatsResponse;
 import com.breakly.entity.BreakSession;
 import com.breakly.entity.ServiceType;
+import com.breakly.entity.SessionActivity;
 import com.breakly.entity.User;
 import com.breakly.repository.SessionRepository;
 import com.breakly.repository.UserRepository;
@@ -59,8 +62,43 @@ public class SessionService {
                     s.setServicesUsed(req.servicesUsed() == null || req.servicesUsed().isEmpty()
                             ? EnumSet.noneOf(ServiceType.class)
                             : EnumSet.copyOf(req.servicesUsed()));
+                    addActivities(s, req.activities());
                     return SessionResponse.from(sessions.save(s));
                 });
+    }
+
+    /** Keeps entries with a kind and a title, trims long text, and dates undated ones at the session start. */
+    static void addActivities(BreakSession s, List<ActivityDto> items) {
+        if (items == null) {
+            return;
+        }
+        int position = 0;
+        for (ActivityDto a : items) {
+            if (position >= SessionDto.MAX_ACTIVITIES) {
+                break;
+            }
+            String title = clip(a == null ? null : a.title(), 300);
+            if (a == null || a.kind() == null || title == null) {
+                continue;
+            }
+            SessionActivity act = new SessionActivity();
+            act.setSession(s);
+            act.setPosition(position++);
+            act.setKind(a.kind());
+            act.setTitle(title);
+            act.setDetail(clip(a.detail(), 300));
+            act.setUrl(clip(a.url(), 1000));
+            act.setOccurredAt(a.at() != null ? a.at() : s.getStartedAt());
+            s.getActivities().add(act);
+        }
+    }
+
+    private static String clip(String text, int max) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String t = text.strip();
+        return t.length() <= max ? t : t.substring(0, max);
     }
 
     @Transactional(readOnly = true)

@@ -1,5 +1,5 @@
 // Session History screen synchronized with Figma "07 · History" (grouped SessionRows, summary stats, floating BottomBar).
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { AppText as Text } from "@/components/ui/AppText";
 import {
   ActivityIndicator,
@@ -10,6 +10,7 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MiniPlayer } from "@/components/MiniPlayer";
+import { SessionDetailSheet } from "@/components/SessionDetailSheet";
 import { BottomBar, type BottomBarTabKey } from "@/components/ui/BottomBar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -69,6 +70,7 @@ export default function HistoryScreen() {
   const { currentTrack } = useMusicPlayer();
   const { stats } = useSessionStats();
   const { sessions, isLoading, error, refetch } = useSessionHistory();
+  const [opened, setOpened] = useState<SessionRecord | null>(null);
 
   const sections = useMemo(() => {
     const map = new Map<string, SessionRecord[]>();
@@ -195,12 +197,15 @@ export default function HistoryScreen() {
                 timeRange={formatTimeRange(item.startedAt, item.endedAt)}
                 subtitle={servicesText}
                 theme={themeId}
+                onPress={() => setOpened(item)}
                 style={styles.rowGap}
               />
             );
           }}
         />
       )}
+
+      <SessionDetailSheet session={opened} theme={themeId} onClose={() => setOpened(null)} />
 
       {/* Floating MiniPlayer + BottomBar */}
       <View

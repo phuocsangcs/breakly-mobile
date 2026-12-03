@@ -84,7 +84,7 @@ export default function GamePlayerScreen() {
           }}
           onError={() => setIsLoading(false)}
           onOpened={() => {
-            recordGamePlayed(params.id);
+            recordGamePlayed(params.id, { title, detail: game?.provider ?? (url ? extractDomain(url) : null), url });
             recordPlay.mutate(params.id);
           }}
         />

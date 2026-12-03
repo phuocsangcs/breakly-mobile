@@ -8,11 +8,15 @@ const PREFIX = "breakly:";
 export const StorageKeys = {
   preferences: "preferences",
   sessionActive: "session:active",
-  sessionHistory: "session:history",
+  /** Old device-wide history that mixed every account with guest use; dropped on startup. */
+  sessionHistoryLegacy: "session:history",
+  /** Local history per owner: `session:history:guest` or `session:history:user:<id>`. */
+  sessionHistory: "session:history:",
   sessionSyncQueue: "session:syncQueue",
   musicState: "music:state",
   authUser: "auth:user",
-  gamePlays: "games:plays",
+  /** Guest-only game log (the old "games:plays" also held account plays and is no longer read). */
+  gamePlays: "games:plays:guest",
   musicDownloads: "music:downloads",
 } as const;
 
