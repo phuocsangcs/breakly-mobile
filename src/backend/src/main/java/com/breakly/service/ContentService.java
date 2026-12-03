@@ -1,6 +1,7 @@
 package com.breakly.service;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -115,6 +116,10 @@ public class ContentService {
                 .limit(3)
                 .flatMap(s -> fetchSource(s, max / 2).stream())
                 .sorted(Comparator.comparing(ArticleResponse::publishedAt).reversed())
+                // The same story is often in two feeds (e.g. "Mới nhất" and "Thế giới"); its id comes from the
+                // link, so keep it once. The app keys its list by id and warns about duplicate keys otherwise.
+                .collect(Collectors.toMap(ArticleResponse::id, a -> a, (first, again) -> first, LinkedHashMap::new))
+                .values().stream()
                 .limit(max)
                 .toList();
     }
