@@ -16,7 +16,7 @@ Both are generated from `../presentation-src` (see its README); edit the sources
 - Slide change: the next slide is wiped in behind an amber time bar while the previous one steps back.
 - Headings focus in from a blur, images are unveiled from the bottom, big numbers count up.
 - Architecture connectors draw themselves; sequence arrows draw in the direction they point.
-- Cover and Thanks: a timer ring draws around the circle and stops at the amber dot.
+- Thanks: a timer ring draws around the circle and stops at the amber dot.
 - Visitors who set "reduce motion" in their system get the slides without animation.
 
 ## Deploy on Vercel

@@ -136,9 +136,9 @@ svg.ico, svg.icon { display: block; }
   // Table rows get their own stagger index.
   slides.forEach((sl) => sl.querySelectorAll('tr').forEach((tr, k) => tr.style.setProperty('--r', k)));
 
-  // Cover and Thanks: a timer ring draws round the green circle and stops at the amber dot.
+  // Thanks (and any green circle without data-ring="off"): a timer ring draws round the circle and stops at the amber dot.
   slides.forEach((sl) => {
-    const svg = sl.querySelector('svg[aria-label^="Soft green circle"]');
+    const svg = sl.querySelector('svg[aria-label^="Soft green circle"]:not([data-ring="off"])');
     if (!svg) return;
     const [big, dot] = svg.querySelectorAll('circle');
     const cx = +big.getAttribute('cx'), cy = +big.getAttribute('cy'), r = +big.getAttribute('r');
