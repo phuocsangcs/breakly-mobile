@@ -1,12 +1,246 @@
-<section id="cover" data-transition="fade" style="padding:128px; justify-content:center">
-<svg data-ring="off" aria-label="Soft green circle behind the phones" width="780" height="780" viewBox="0 0 780 780" style="position:absolute; left:1010px; top:150px; width:780px; height:780px"><circle cx="390" cy="390" r="380" fill="#DCEAE3"/><circle cx="121" cy="659" r="26" fill="#F2B05E"/></svg>
-<div class="device dark zoom" style="--i:2; left:1110px; top:150px; transform:rotate(-9deg)"><img src="graphics/app/home_active_dark.png" alt="Breakly Home Space at night during a break"><div class="island"></div><div class="sb"><span>9:41</span><i class="bat"></i></div><i class="vol"></i><i class="vol"></i><div class="glare"></div></div>
-<div class="device zoom" style="--i:3; left:1380px; top:236px; transform:rotate(7deg)"><img src="graphics/app/home_idle_light.png" alt="Breakly Home Space by day with the 10, 20 and 30 minute selector"><div class="island"></div><div class="sb"><span>9:41</span><i class="bat"></i></div><i class="vol"></i><i class="vol"></i><div class="glare"></div></div>
-<div style="display:flex; flex-direction:column; gap:28px; width:860px">
-<p class="chip up" style="--i:0; align-self:flex-start">HCMUT · CO3043 · CC02</p>
-<h1 class="up" style="--i:1; font-size:168px; color:#2F6B5E">breakly</h1>
-<h2 class="up" style="--i:2; margin:0">Small breaks,<br>with a stopping point.</h2>
-<p class="t up" style="--i:3">Trần Phước Sang · Trần Ngọc Bảo</p>
+<section id="cover" data-transition="fade" style="padding:0">
+<style>
+#cover .room { position:absolute; left:0; top:0; width:1920px; height:1080px }
+#cover .cloud { animation: coverDrift 14s ease-in-out infinite alternate }
+#cover .cloud.b { animation-duration: 19s; animation-direction: alternate-reverse }
+#cover .sun { transform-box: fill-box; transform-origin: center; animation: coverGlow 6s ease-in-out infinite }
+#cover .minute { transform-box: view-box; transform-origin: 1040px 262px; animation: coverTick 60s linear infinite }
+#cover .prop { animation: coverRise 800ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 1ms) }
+#cover .note { opacity: 0; animation: coverNote 4.2s ease-out infinite; animation-delay: calc(var(--n, 0) * 1.4s + 1.2s) }
+#cover .title { font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 156px; line-height: .95; letter-spacing: -3px; color: #2F6B5E; margin: 0; font-variation-settings: 'opsz' 144 }
+#cover .tagline { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 76px; line-height: 1.08; letter-spacing: -1.5px; color: #1F2233; margin: 0; white-space: nowrap; font-variation-settings: 'opsz' 144 }
+#cover .tagline em { font-style: italic; color: #C1683F }
+#cover .pill { position:absolute; display:flex; align-items:center; gap:10px; height:52px; padding:0 22px 0 16px; border-radius:999px; background:#FFF9EE; color:#2A2F2B; font:700 24px 'Be Vietnam Pro', Arial, sans-serif; box-shadow:0 5px 0 rgba(110,60,25,.28), 0 10px 18px rgba(80,40,10,.18) }
+#cover .pill i { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--c) }
+#cover .pill svg { width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
+@keyframes coverDrift { to { transform: translateX(46px) } }
+@keyframes coverGlow { 50% { transform: scale(1.07) } }
+@keyframes coverTick { to { transform: rotate(360deg) } }
+@keyframes coverRise { from { opacity:0; transform: translateY(26px) } }
+@keyframes coverNote { 0% { opacity:0; transform: translate(0,0) rotate(0) } 18% { opacity:.9 } 100% { opacity:0; transform: translate(34px,-110px) rotate(14deg) } }
+</style>
+<svg class="room" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A cosy living room: an arched window, a wall clock, a shelf, and a console with a radio, a newspaper, a TV and a game controller on it, a lamp, a rug and plants.">
+<defs>
+<linearGradient id="cvWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F0DF"/><stop offset=".85" stop-color="#F0E3C8"/><stop offset="1" stop-color="#E6D5B4"/></linearGradient>
+<pattern id="cvStripe" width="132" height="10" patternUnits="userSpaceOnUse"><rect width="66" height="10" fill="#EADAB8" opacity=".38"/></pattern>
+<radialGradient id="cvLight" cx="0.74" cy="0.28" r="0.62"><stop offset="0" stop-color="#FFF8E4" stop-opacity=".95"/><stop offset="1" stop-color="#FFF8E4" stop-opacity="0"/></radialGradient>
+<radialGradient id="cvVignette" cx=".5" cy=".45" r=".8"><stop offset=".6" stop-color="#7A4A2A" stop-opacity="0"/><stop offset="1" stop-color="#7A4A2A" stop-opacity=".16"/></radialGradient>
+<linearGradient id="cvSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86C0EA"/><stop offset="1" stop-color="#DCEFF8"/></linearGradient>
+<linearGradient id="cvScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C98A"/><stop offset=".55" stop-color="#E9A87A"/><stop offset="1" stop-color="#B9776A"/></linearGradient>
+<linearGradient id="cvFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D7A26C"/><stop offset="1" stop-color="#C38A53"/></linearGradient>
+<linearGradient id="cvWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BC7745"/><stop offset="1" stop-color="#A3612F"/></linearGradient>
+<linearGradient id="cvLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#76A577"/><stop offset="1" stop-color="#4C7A50"/></linearGradient>
+<linearGradient id="cvPot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E19A6C"/><stop offset="1" stop-color="#C9774B"/></linearGradient>
+<pattern id="cvDots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="3" fill="#C86F45"/></pattern>
+<filter id="cvBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="cvBlurS" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
+<clipPath id="cvWin"><path d="M1290 416V226a140 140 0 0 1 280 0v190z"/></clipPath>
+<clipPath id="cvTv"><rect x="1428" y="544" width="144" height="128" rx="22"/></clipPath>
+</defs>
+
+<!-- Wall -->
+<rect width="1920" height="1080" fill="url(#cvWall)"/>
+<rect width="1920" height="760" fill="url(#cvStripe)"/>
+<rect width="1920" height="1080" fill="url(#cvLight)"/>
+<rect y="690" width="1920" height="70" fill="#C9A67A" opacity=".12"/>
+
+<!-- Floor -->
+<rect y="756" width="1920" height="324" fill="url(#cvFloor)"/>
+<g fill="#E2B07A" opacity=".35"><rect x="0" y="790" width="520" height="62"/><rect x="900" y="790" width="560" height="62"/><rect x="300" y="872" width="460" height="64"/><rect x="1240" y="872" width="520" height="64"/><rect x="0" y="956" width="380" height="58"/><rect x="760" y="956" width="500" height="58"/><rect x="1620" y="956" width="300" height="58"/></g>
+<g stroke="#A96F3E" stroke-width="3" opacity=".4"><path d="M0 862H1920M0 946H1920M0 1024H1920"/><path d="M520 782V862M900 782V862M1460 782V862M300 862V946M760 862V946M1240 862V946M1760 862V946M380 946V1024M760 946V1024M1260 946V1024M1620 946V1024"/></g>
+<rect y="738" width="1920" height="28" fill="#FBF3E3"/>
+<rect y="762" width="1920" height="8" fill="#A96F3E" opacity=".35"/>
+
+<!-- Window -->
+<g class="prop" style="--d:60">
+<path d="M1276 446V226a154 154 0 0 1 308 0v220z" fill="#E6D8BC" opacity=".6" transform="translate(8 10)" filter="url(#cvBlurS)"/>
+<path d="M1266 440V226a164 164 0 0 1 328 0v214z" fill="#FFFCF4"/>
+<g clip-path="url(#cvWin)">
+<rect x="1280" y="50" width="300" height="380" fill="url(#cvSky)"/>
+<circle class="sun" cx="1498" cy="168" r="34" fill="#F6C56A"/>
+<g class="cloud"><ellipse cx="1350" cy="312" rx="62" ry="19" fill="#fff"/><ellipse cx="1384" cy="296" rx="34" ry="22" fill="#fff"/></g>
+<g class="cloud b"><ellipse cx="1500" cy="372" rx="50" ry="15" fill="#fff" opacity=".92"/><ellipse cx="1524" cy="360" rx="24" ry="15" fill="#fff" opacity=".92"/></g>
+<path d="M1280 420c50-40 110-38 150-14s100 20 150-18V430H1280z" fill="#A6D3AE"/>
+<path d="M1280 430c70-24 130-20 190-4s90 6 110-4V430z" fill="#86BD92"/>
+</g>
+<path d="M1290 416V226a140 140 0 0 1 280 0v190z" fill="none" stroke="#FFFCF4" stroke-width="12"/>
+<path d="M1430 86V416M1290 246H1570" stroke="#FFFCF4" stroke-width="12"/>
+<rect x="1246" y="414" width="368" height="24" rx="8" fill="#FFFCF4"/>
+<rect x="1252" y="436" width="356" height="10" rx="5" fill="#D9C9A9"/>
+<!-- succulent on the sill -->
+<path d="M1536 414l-4-26h40l-4 26z" fill="url(#cvPot)"/>
+<path d="M1552 390c-16-6-22-22-14-34 10 6 16 18 14 34zM1554 390c2-16 12-26 24-28 0 14-10 24-24 28zM1553 390c-4-14-2-26 6-36 6 12 4 24-6 36z" fill="url(#cvLeaf)"/>
+</g>
+
+<!-- Wall clock -->
+<g class="prop" style="--d:140">
+<circle cx="1046" cy="272" r="80" fill="#5A3A1E" opacity=".14" filter="url(#cvBlurS)"/>
+<circle cx="1040" cy="262" r="80" fill="#2F6B5E"/>
+<circle cx="1040" cy="262" r="80" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-dasharray="120 400" transform="rotate(200 1040 262)"/>
+<circle cx="1040" cy="262" r="64" fill="#FFFCF4"/>
+<g stroke="#2F6B5E" stroke-width="5" stroke-linecap="round"><path d="M1040 206v12M1040 306v12M984 262h12M1084 262h12"/></g>
+<g stroke="#2F6B5E" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M1068 213.5l-3 5.2M1088.5 234l-5.2 3M1088.5 290l-5.2-3M1068 310.5l-3-5.2M1012 310.5l3-5.2M991.5 290l5.2-3M991.5 234l5.2 3M1012 213.5l3 5.2"/></g>
+<path d="M1040 262L1016 236" stroke="#1F2233" stroke-width="6" stroke-linecap="round"/>
+<path class="minute" d="M1040 262V212" stroke="#1F2233" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1040" cy="262" r="7" fill="#C1683F"/>
+</g>
+
+<!-- Shelf -->
+<g class="prop" style="--d:200">
+<rect x="1648" y="454" width="196" height="12" rx="6" fill="#5A3A1E" opacity=".18" filter="url(#cvBlurS)"/>
+<rect x="1662" y="366" width="22" height="84" rx="3" fill="#2F6B5E"/><rect x="1662" y="380" width="22" height="5" fill="#F6E3C8" opacity=".7"/>
+<rect x="1688" y="342" width="26" height="108" rx="3" fill="#F2B05E"/><rect x="1688" y="420" width="26" height="5" fill="#fff" opacity=".5"/>
+<rect x="1718" y="378" width="24" height="72" rx="3" fill="#C1683F" transform="rotate(8 1730 450)"/>
+<path d="M1786 450l-6-34h44l-6 34z" fill="url(#cvPot)"/>
+<path d="M1802 416c-28-12-34-40-22-58 18 10 26 32 22 58zM1802 416c4-32 22-48 42-52 2 24-12 44-42 52zM1802 416c-6-24-4-42 6-58 10 18 10 38-6 58z" fill="url(#cvLeaf)"/>
+<rect x="1640" y="448" width="208" height="16" rx="5" fill="#B0703F"/>
+<rect x="1640" y="448" width="208" height="5" rx="2.5" fill="#CC8E5A"/>
+<path d="M1662 464l-12 22M1826 464l12 22" stroke="#8F5630" stroke-width="6" stroke-linecap="round"/>
+</g>
+
+<!-- Floor lamp -->
+<g class="prop" style="--d:320">
+<circle cx="840" cy="684" r="110" fill="#FFE1A0" opacity=".22" filter="url(#cvBlur)"/>
+<ellipse cx="842" cy="834" rx="52" ry="10" fill="#5A3A1E" opacity=".3" filter="url(#cvBlurS)"/>
+<ellipse cx="840" cy="826" rx="38" ry="9" fill="#6E4223"/>
+<rect x="836" y="716" width="8" height="110" rx="4" fill="#6E4223"/>
+<path d="M792 724L816 646H864L888 724Z" fill="#F2B05E"/>
+<path d="M792 724L816 646H832L820 724Z" fill="#fff" opacity=".22"/>
+<rect x="790" y="718" width="100" height="10" rx="5" fill="#D9913E"/>
+</g>
+
+<!-- Rug -->
+<g class="prop" style="--d:640">
+<ellipse cx="506" cy="958" rx="446" ry="86" fill="#5A3A1E" opacity=".22" filter="url(#cvBlurS)"/>
+<ellipse cx="500" cy="948" rx="444" ry="86" fill="#2F6B5E"/>
+<ellipse cx="500" cy="948" rx="420" ry="74" fill="#F2B05E"/>
+<ellipse cx="500" cy="948" rx="408" ry="68" fill="#F1E2C4"/>
+<ellipse cx="500" cy="948" rx="380" ry="54" fill="none" stroke="#2F6B5E" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".5"/>
+</g>
+
+<!-- Pouf -->
+<g class="prop" style="--d:700">
+<ellipse cx="60" cy="976" rx="110" ry="16" fill="#5A3A1E" opacity=".25" filter="url(#cvBlurS)"/>
+<path d="M-50 846h210v100c0 20-46 32-105 32S-50 966-50 946z" fill="#DDA23F"/>
+<path d="M-50 900c40 14 170 14 210 0" stroke="#C88C2E" stroke-width="3" fill="none" stroke-dasharray="6 8"/>
+<ellipse cx="55" cy="846" rx="105" ry="34" fill="#F0BE62"/>
+<ellipse cx="55" cy="844" rx="84" ry="22" fill="#F5CB76"/>
+<circle cx="55" cy="844" r="6" fill="#D49A38"/>
+</g>
+
+<!-- Console -->
+<g class="prop" style="--d:260">
+<ellipse cx="1372" cy="1020" rx="470" ry="22" fill="#5A3A1E" opacity=".3" filter="url(#cvBlur)"/>
+<path d="M996 912h24l-16 110h-12z" fill="#7E4A26"/><path d="M1740 912h24l14 110h-12z" fill="#7E4A26"/>
+<path d="M1240 912h16l-6 90h-8zM1520 912h16l6 90h-8z" fill="#6A3D1E" opacity=".7"/>
+<rect x="964" y="738" width="812" height="180" rx="14" fill="url(#cvWood)"/>
+<rect x="964" y="902" width="812" height="16" rx="8" fill="#8F5630" opacity=".55"/>
+<g stroke="#8A522B" stroke-width="4" opacity=".55"><path d="M1235 758V898M1505 758V898"/></g>
+<rect x="938" y="708" width="864" height="36" rx="10" fill="#C98854"/>
+<rect x="938" y="708" width="864" height="9" rx="4.5" fill="#E0A673"/>
+<rect x="964" y="744" width="812" height="10" fill="#7E4A26" opacity=".35"/>
+</g>
+
+<!-- Radio -->
+<g class="prop" style="--d:380">
+<ellipse cx="1080" cy="712" rx="116" ry="10" fill="#5A3A1E" opacity=".35" filter="url(#cvBlurS)"/>
+<path d="M1014 562c0-56 132-56 132 0" fill="none" stroke="#6E4223" stroke-width="11" stroke-linecap="round"/>
+<rect x="974" y="552" width="212" height="156" rx="36" fill="#D47E52"/>
+<rect x="988" y="558" width="184" height="16" rx="8" fill="#fff" opacity=".16"/>
+<rect x="990" y="572" width="180" height="122" rx="24" fill="#F5E1C2"/>
+<rect x="1004" y="586" width="94" height="94" rx="18" fill="url(#cvDots)"/>
+<rect x="1112" y="586" width="44" height="14" rx="7" fill="#3B4540"/><rect x="1128" y="589" width="3" height="8" fill="#F2B05E"/>
+<circle cx="1134" cy="646" r="30" fill="#F6C56A" stroke="#C97B3F" stroke-width="5"/>
+<circle cx="1134" cy="646" r="13" fill="#E39B45"/>
+<path d="M1134 646l14-14" stroke="#7A4A2A" stroke-width="4" stroke-linecap="round"/>
+<rect x="996" y="704" width="24" height="10" rx="4" fill="#6E4223"/><rect x="1140" y="704" width="24" height="10" rx="4" fill="#6E4223"/>
+</g>
+<g fill="#2F6B5E">
+<g transform="translate(1176 548)"><g class="note" style="--n:0"><ellipse rx="9" ry="7" transform="rotate(-20)"/><rect x="5" y="-34" width="4" height="33"/><path d="M9-34q14 5 12 20" stroke="#2F6B5E" stroke-width="4" fill="none"/></g></g>
+<g transform="translate(1196 576)"><g class="note" style="--n:1"><ellipse rx="8" ry="6" transform="rotate(-20)" fill="#C1683F"/><rect x="4" y="-30" width="4" height="29" fill="#C1683F"/></g></g>
+<g transform="translate(1160 560)"><g class="note" style="--n:2"><ellipse rx="7" ry="5.5" transform="rotate(-20)" fill="#D9913E"/><rect x="3.5" y="-26" width="3.5" height="25" fill="#D9913E"/></g></g>
+</g>
+
+<!-- Newspaper -->
+<g class="prop" style="--d:460">
+<ellipse cx="1298" cy="712" rx="84" ry="9" fill="#5A3A1E" opacity=".35" filter="url(#cvBlurS)"/>
+<g transform="rotate(-4 1298 700)">
+<rect x="1240" y="504" width="118" height="196" rx="6" fill="#E9DEC8"/>
+<rect x="1236" y="500" width="118" height="196" rx="6" fill="#FFFDF7"/>
+<rect x="1250" y="516" width="90" height="16" rx="3" fill="#2A2F2B"/>
+<rect x="1250" y="538" width="90" height="3" fill="#2A2F2B" opacity=".5"/>
+<rect x="1298" y="550" width="42" height="44" rx="4" fill="#9CC3B9"/><circle cx="1328" cy="562" r="6" fill="#F6C56A"/><path d="M1298 594l14-16 10 10 8-6 10 12z" fill="#5E8C61"/>
+<g fill="#3B4540" opacity=".7"><rect x="1250" y="552" width="40" height="7" rx="3"/><rect x="1250" y="566" width="40" height="7" rx="3"/><rect x="1250" y="580" width="32" height="7" rx="3"/></g>
+<g fill="#3B4540" opacity=".42"><rect x="1250" y="606" width="90" height="7" rx="3"/><rect x="1250" y="620" width="90" height="7" rx="3"/><rect x="1250" y="634" width="90" height="7" rx="3"/><rect x="1250" y="648" width="60" height="7" rx="3"/></g>
+</g>
+<rect x="1222" y="682" width="152" height="28" rx="8" fill="#8F5630"/>
+<rect x="1222" y="682" width="152" height="7" rx="3.5" fill="#B0703F"/>
+</g>
+
+<!-- TV -->
+<g class="prop" style="--d:540">
+<ellipse cx="1524" cy="712" rx="132" ry="10" fill="#5A3A1E" opacity=".35" filter="url(#cvBlurS)"/>
+<path d="M1504 522l-36-52M1546 522l40-56" stroke="#6E4223" stroke-width="6" stroke-linecap="round"/>
+<circle cx="1468" cy="470" r="7" fill="#C1683F"/><circle cx="1586" cy="466" r="7" fill="#C1683F"/>
+<rect x="1400" y="516" width="250" height="184" rx="38" fill="#F1E3C8"/>
+<rect x="1414" y="522" width="222" height="14" rx="7" fill="#fff" opacity=".45"/>
+<rect x="1400" y="676" width="250" height="24" rx="12" fill="#DCCBA8"/>
+<rect x="1418" y="534" width="164" height="148" rx="28" fill="#3A3F4A"/>
+<g clip-path="url(#cvTv)">
+<rect x="1428" y="544" width="144" height="128" fill="url(#cvScreen)"/>
+<circle cx="1500" cy="620" r="26" fill="#FFE3A6"/>
+<path d="M1428 640c24-18 44-20 70-4s50 14 74-6V672H1428z" fill="#5E8C61"/>
+<path d="M1428 656c30-12 60-10 90 0s40 4 54-4V672H1428z" fill="#2F6B5E"/>
+<path d="M1440 560c30-10 60-12 96-4" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" fill="none"/>
+</g>
+<circle cx="1614" cy="566" r="14" fill="#C1683F"/><circle cx="1614" cy="566" r="5" fill="#E9A07A"/>
+<circle cx="1614" cy="606" r="14" fill="#B07A47"/><circle cx="1614" cy="606" r="5" fill="#D4A274"/>
+<g stroke="#BFA77C" stroke-width="4" stroke-linecap="round"><path d="M1600 640H1628M1600 652H1628M1600 664H1628"/></g>
+<rect x="1428" y="698" width="26" height="12" rx="4" fill="#6E4223"/><rect x="1598" y="698" width="26" height="12" rx="4" fill="#6E4223"/>
+</g>
+
+<!-- Game controller -->
+<g class="prop" style="--d:620">
+<ellipse cx="1730" cy="712" rx="66" ry="7" fill="#5A3A1E" opacity=".35" filter="url(#cvBlurS)"/>
+<path d="M1730 666c0-10 16-14 34-12s30 4 36 14" fill="none" stroke="#6E4223" stroke-width="4" stroke-linecap="round"/>
+<path d="M1676 686c0-14 10-22 26-22h56c16 0 26 8 26 22l8 16c4 9-2 14-10 12l-20-6h-64l-20 6c-8 2-14-3-10-12z" fill="#F1E3C8"/>
+<path d="M1680 700l-4 6c-2 6 2 9 8 8l20-6h52l20 6c6 1 10-2 8-8l-4-6z" fill="#DCCBA8"/>
+<path d="M1700 680v16M1692 688h16" stroke="#6E4223" stroke-width="6" stroke-linecap="round"/>
+<circle cx="1756" cy="682" r="5.5" fill="#C1683F"/><circle cx="1768" cy="692" r="5.5" fill="#F2B05E"/><circle cx="1744" cy="692" r="5.5" fill="#5E8C61"/>
+<rect x="1720" y="678" width="12" height="5" rx="2.5" fill="#BFA77C"/>
+</g>
+
+<!-- Floor plant -->
+<g class="prop" style="--d:760">
+<ellipse cx="1856" cy="1074" rx="80" ry="12" fill="#5A3A1E" opacity=".3" filter="url(#cvBlurS)"/>
+<path d="M1852 970c-58-26-84-86-62-152 50 30 76 92 62 152z" fill="url(#cvLeaf)"/>
+<path d="M1858 970c14-66 56-108 104-118-4 62-46 108-104 118z" fill="#5E8C61"/>
+<path d="M1852 970c-22-46-18-104 10-146 24 46 20 104-10 146z" fill="#6B9A6C"/>
+<path d="M1848 970c-40-10-80-40-94-88 46 4 84 36 94 88z" fill="#4C7A50"/>
+<g stroke="#3B6340" stroke-width="3" fill="none" opacity=".55"><path d="M1852 968c-30-40-44-86-44-130M1856 966c20-44 52-76 90-94M1852 968c-4-50 2-98 10-130"/></g>
+<path d="M1806 1080l-10-100h120l-10 100z" fill="url(#cvPot)"/>
+<rect x="1790" y="960" width="132" height="26" rx="9" fill="#C9774B"/>
+<rect x="1790" y="960" width="132" height="8" rx="4" fill="#E9A07A"/>
+</g>
+
+<rect width="1920" height="1080" fill="url(#cvVignette)" pointer-events="none"/>
+</svg>
+
+<!-- Text -->
+<div style="position:absolute; left:128px; top:168px; width:840px; display:flex; flex-direction:column; gap:24px">
+<p class="chip up" style="--i:0; align-self:flex-start; background:#FFF9EE; color:#2F6B5E; box-shadow:0 3px 0 rgba(120,70,30,.16)">HCMUT · CO3043 · CC02</p>
+<h1 class="title up" style="--i:1">breakly</h1>
+<h2 class="tagline up" style="--i:2">Small breaks,<br>with a <em>stopping point.</em></h2>
 </div>
+
+<!-- Service pills on the console -->
+<div class="pill up" style="--i:5; left:984px; top:806px; --c:#C1683F"><i><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i>Music</div>
+<div class="pill up" style="--i:6; left:1186px; top:806px; --c:#2F6B5E"><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></i>News</div>
+<div class="pill up" style="--i:7; left:1380px; top:806px; --c:#3F6C8C"><i><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></svg></i>Videos</div>
+<div class="pill up" style="--i:8; left:1590px; top:806px; --c:#D9913E"><i><svg viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 0 8l-2-1H8l-2 1a4 4 0 0 1 0-8z"/><path d="M8 11v4M6 13h4"/></svg></i>Games</div>
+
+<!-- Names on the rug -->
+<p class="up" style="--i:4; position:absolute; left:140px; top:924px; width:720px; margin:0; text-align:center; font:700 30px 'Be Vietnam Pro', Arial, sans-serif; color:#2A2F2B; letter-spacing:.2px">Trần Phước Sang <span style="color:#C1683F">·</span> Trần Ngọc Bảo</p>
+
 <aside>(~15s) Xin chào thầy cô và các bạn. Nhóm em giới thiệu Breakly: một ứng dụng cho những giờ nghỉ ngắn, nhưng có điểm dừng. Người dùng chọn 10, 20 hoặc 30 phút, rồi nghe nhạc, đọc tin, xem video hoặc chơi một trò đố mỗi ngày, và giờ nghỉ tự kết thúc đúng hạn.</aside>
 </section>
